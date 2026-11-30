@@ -29,7 +29,6 @@ main {
 }
 
 @media (width >= 768px) {
-
     main {
         grid-template-columns: 1fr 1fr;
     }
@@ -40,7 +39,6 @@ main {
 }
 
 @media (width >= 1024px) {
-
     main {
         grid-template-columns: 1fr 1fr 1fr;
     }
