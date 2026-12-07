@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { api } from '../api'
-import { Carousel, ProductModal } from '../components/Product'
-import { PhoneIcon, MailIcon, PinIcon } from '../components/Layout'
+import {useEffect, useState} from 'react';
+import {api} from '../api';
+import {Carousel, ProductModal} from '../components/Product';
+import {PhoneIcon, MailIcon, PinIcon} from '../components/Layout';
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-const fmt = (n) => n.toLocaleString('ru-RU')
+const fmt = (n) => n.toLocaleString('ru-RU');
 
 const ADVANTAGES = [
   {
@@ -26,25 +26,28 @@ const ADVANTAGES = [
     title: 'Только оригинальные товары',
     text: 'Официальные поставки и гарантия производителя',
   },
-]
+];
 
 export default function HomePage() {
-  const [goods, setGoods] = useState([])
-  const [selected, setSelected] = useState(null)
+  const [goods, setGoods] = useState([]);
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     api('/goods')
       .then(setGoods)
-      .catch(() => setGoods([]))
-  }, [])
+      .catch(() => setGoods([]));
+  }, []);
 
-  const hits = goods.filter((g) => g.isHit)
-  const newItems = goods.filter((g) => g.isNew)
+  const hits = goods.filter((g) => g.isHit);
+  const newItems = goods.filter((g) => g.isNew);
 
   // Рекламный пул: товары с полем promo. Как будто продавцы выкупили баннер.
   // Баннер ротируется: каждый день — следующий товар из пула.
-  const pool = goods.filter((g) => g.promo)
-  const promo = pool.length > 0 ? pool[Math.floor(Date.now() / DAY_MS) % pool.length] : null
+  const pool = goods.filter((g) => g.promo);
+  const promo =
+    pool.length > 0
+      ? pool[Math.floor(Date.now() / DAY_MS) % pool.length]
+      : null;
 
   return (
     <div className="container">
@@ -56,13 +59,21 @@ export default function HomePage() {
           title="Открыть карточку товара"
           onClick={() => setSelected(promo)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') setSelected(promo)
+            if (e.key === 'Enter') {
+              setSelected(promo);
+            }
           }}
         >
           <div className="hero-content">
-            <span className={'hero-chip ' + (promo.promo === 'sale' ? 'chip-sale' : 'chip-new')}>
+            <span
+              className={`hero-chip ${
+                promo.promo === 'sale' ? 'chip-sale' : 'chip-new'
+              }`}
+            >
               {promo.promo === 'sale'
-                ? 'РАСПРОДАЖА -' + Math.round((1 - promo.price / promo.oldPrice) * 100) + '%'
+                ? `РАСПРОДАЖА -${Math.round(
+                    (1 - promo.price / promo.oldPrice) * 100,
+                  )}%`
                 : 'НОВИНКА'}
             </span>
             <h1 className="hero-title">SUPER SALE</h1>
@@ -80,7 +91,9 @@ export default function HomePage() {
         <section className="hero">
           <div className="hero-content">
             <h1 className="hero-title">SUPER SALE</h1>
-            <p className="hero-sub">Смартфоны, наушники, часы и техника для жизни и работы</p>
+            <p className="hero-sub">
+              Смартфоны, наушники, часы и техника для жизни и работы
+            </p>
           </div>
         </section>
       )}
@@ -104,7 +117,7 @@ export default function HomePage() {
         <div className="advantages-grid">
           {ADVANTAGES.map((adv) => (
             <div className="advantage" key={adv.title}>
-              <div className={'adv-icon adv-' + adv.color}>{adv.icon}</div>
+              <div className={`adv-icon adv-${adv.color}`}>{adv.icon}</div>
               <h3>{adv.title}</h3>
               <p>{adv.text}</p>
             </div>
@@ -138,5 +151,5 @@ export default function HomePage() {
 
       <ProductModal product={selected} onClose={() => setSelected(null)} />
     </div>
-  )
+  );
 }

@@ -16,7 +16,11 @@ async function readJson(file) {
   return JSON.parse(text);
 }
 async function writeJson(file, data) {
-  await fs.writeFile(path.join(DATA_DIR, file), JSON.stringify(data, null, 2), 'utf-8');
+  await fs.writeFile(
+    path.join(DATA_DIR, file),
+    JSON.stringify(data, null, 2),
+    'utf-8',
+  );
 }
 
 // Сессии храним в памяти: token -> username
@@ -24,20 +28,23 @@ const sessions = new Map();
 
 // POST /login — проверка пользователя, установка сессии
 app.post('/login', async (req, res) => {
-  const { username, password } = req.body || {};
+  const {username, password} = req.body || {};
   if (!username || !password) {
-    return res.status(400).json({ error: 'Заполните все поля' });
+    return res.status(400).json({error: 'Заполните все поля'});
   }
   const users = await readJson('users.json');
-  const user = users.find((u) => u.username === username && u.password === password);
+  const user = users.find(
+    (u) => u.username === username && u.password === password,
+  );
   if (!user) {
     return res.status(401).json({
-      error: 'Такого пользователя нет, возможно неправильный логин или пароль — проверьте данные',
+      error:
+        'Такого пользователя нет, возможно неправильный логин или пароль — проверьте данные',
     });
   }
   const token = crypto.randomBytes(16).toString('hex');
   sessions.set(token, username);
-  res.json({ token, username });
+  res.json({token, username});
 });
 
 // Middleware проверки активной сессии
@@ -45,7 +52,7 @@ function auth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.replace('Bearer ', '');
   if (!token || !sessions.has(token)) {
-    return res.status(401).json({ error: 'Не авторизован' });
+    return res.status(401).json({error: 'Не авторизован'});
   }
   req.username = sessions.get(token);
   next();
@@ -54,7 +61,7 @@ function auth(req, res, next) {
 // POST /logout — завершение сессии
 app.post('/logout', auth, async (req, res) => {
   sessions.delete(req.headers.authorization.replace('Bearer ', ''));
-  res.json({ ok: true });
+  res.json({ok: true});
 });
 
 // GET /goods — список всех товаров
@@ -70,16 +77,17 @@ app.get('/orders', auth, async (req, res) => {
 
 // POST /orders — создание нового заказа
 app.post('/orders', auth, async (req, res) => {
-  const { items, phone, email, delivery, address, payment, packaging } = req.body || {};
+  const {items, phone, email, delivery, address, payment, packaging} =
+    req.body || {};
 
   if (!Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'Корзина пуста' });
+    return res.status(400).json({error: 'Корзина пуста'});
   }
   if (!phone || !String(phone).trim()) {
-    return res.status(400).json({ error: 'Не указан номер телефона' });
+    return res.status(400).json({error: 'Не указан номер телефона'});
   }
   if (delivery === 'Доставка' && (!address || !String(address).trim())) {
-    return res.status(400).json({ error: 'Не указан адрес доставки' });
+    return res.status(400).json({error: 'Не указан адрес доставки'});
   }
 
   const goods = await readJson('goods.json');
@@ -87,9 +95,17 @@ app.post('/orders', auth, async (req, res) => {
   const normalizedItems = [];
   for (const it of items) {
     const g = byId.get(it.id);
-    if (!g) return res.status(400).json({ error: 'Неизвестный товар: ' + it.id });
+    if (!g) {
+      return res.status(400).json({error: `Неизвестный товар: ${it.id}`});
+    }
     const qty = Math.max(1, Number(it.qty) || 1);
-    normalizedItems.push({ id: g.id, name: g.name, price: g.price, qty, sum: g.price * qty });
+    normalizedItems.push({
+      id: g.id,
+      name: g.name,
+      price: g.price,
+      qty,
+      sum: g.price * qty,
+    });
   }
   const total = normalizedItems.reduce((acc, it) => acc + it.sum, 0);
 
@@ -114,4 +130,6 @@ app.post('/orders', auth, async (req, res) => {
 });
 
 const PORT = 8080;
-app.listen(PORT, () => console.log('Бекенд запущен: http://localhost:' + PORT));
+app.listen(PORT, () =>
+  console.warn(`Бекенд запущен: http://localhost:${PORT}`),
+);

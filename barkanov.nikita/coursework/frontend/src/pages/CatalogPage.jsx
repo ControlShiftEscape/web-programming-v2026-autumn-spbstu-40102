@@ -1,96 +1,116 @@
-import { useEffect, useMemo, useState } from 'react'
-import { api } from '../api'
-import { ProductCard, ProductModal } from '../components/Product'
-import { Pagination, DualRange } from '../components/ui'
+import {useEffect, useMemo, useState} from 'react';
+import {api} from '../api';
+import {ProductCard, ProductModal} from '../components/Product';
+import {Pagination, DualRange} from '../components/ui';
 
-const PER_PAGE = 9
+const PER_PAGE = 9;
 
-const EMPTY_FILTERS = { priceFrom: '', priceTo: '', types: [], colors: [] }
+const EMPTY_FILTERS = {priceFrom: '', priceTo: '', types: [], colors: []};
 
 // Сортировка по методичке: свойство (цена / популярность / новизна)
 // и направление (возрастание / убывание)
 const SORT_FIELDS = [
-  { key: 'price', label: 'Цена' },
-  { key: 'popularity', label: 'Популярность' },
-  { key: 'novelty', label: 'Новизна' },
-]
+  {key: 'price', label: 'Цена'},
+  {key: 'popularity', label: 'Популярность'},
+  {key: 'novelty', label: 'Новизна'},
+];
 
 const SORT_DIRS = [
-  { key: 'asc', label: 'Возрастание' },
-  { key: 'desc', label: 'Убывание' },
-]
+  {key: 'asc', label: 'Возрастание'},
+  {key: 'desc', label: 'Убывание'},
+];
 
-const DEFAULT_SORT = { field: 'price', dir: 'asc' }
+const DEFAULT_SORT = {field: 'price', dir: 'asc'};
 
 // Сравнение по выбранному свойству и направлению.
 // Правило единое: «возрастание» — от меньшего к большему.
 // Для новизны порядок такой: не-новинки раньше новинок, при равенстве —
 // меньший id раньше (у нас большие id — более новые товары).
 function compareGoods(a, b, field, dir) {
-  const sign = dir === 'asc' ? 1 : -1
+  const sign = dir === 'asc' ? 1 : -1;
   switch (field) {
     case 'popularity':
-      return sign * (a.popularity - b.popularity)
+      return sign * (a.popularity - b.popularity);
     case 'novelty':
-      return sign * (a.isNew - b.isNew || a.id - b.id)
+      return sign * (a.isNew - b.isNew || a.id - b.id);
     default:
-      return sign * (a.price - b.price)
+      return sign * (a.price - b.price);
   }
 }
 
 export default function CatalogPage() {
-  const [goods, setGoods] = useState([])
-  const [draft, setDraft] = useState(EMPTY_FILTERS) // черновик фильтров в панели
-  const [filters, setFilters] = useState(EMPTY_FILTERS) // применённые фильтры
-  const [sort, setSort] = useState(DEFAULT_SORT)
-  const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState(null)
+  const [goods, setGoods] = useState([]);
+  const [draft, setDraft] = useState(EMPTY_FILTERS); // черновик фильтров в панели
+  const [filters, setFilters] = useState(EMPTY_FILTERS); // применённые фильтры
+  const [sort, setSort] = useState(DEFAULT_SORT);
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     api('/goods')
       .then(setGoods)
-      .catch(() => setGoods([]))
-  }, [])
+      .catch(() => setGoods([]));
+  }, []);
 
-  const types = useMemo(() => [...new Set(goods.map((g) => g.type))], [goods])
-  const colors = useMemo(() => [...new Set(goods.map((g) => g.color))], [goods])
-  const maxPrice = useMemo(() => goods.reduce((m, g) => Math.max(m, g.price), 0), [goods])
-  const minPrice = useMemo(() => goods.reduce((m, g) => Math.min(m, g.price), Infinity), [goods]) || 0
+  const types = useMemo(() => [...new Set(goods.map((g) => g.type))], [goods]);
+  const colors = useMemo(
+    () => [...new Set(goods.map((g) => g.color))],
+    [goods],
+  );
+  const maxPrice = useMemo(
+    () => goods.reduce((m, g) => Math.max(m, g.price), 0),
+    [goods],
+  );
+  const minPrice =
+    useMemo(
+      () => goods.reduce((m, g) => Math.min(m, g.price), Infinity),
+      [goods],
+    ) || 0;
 
   // Минимальная разница между «От» и «До», чтобы бегунки не слипались
-  const GAP = 100
-  const fromVal = draft.priceFrom === '' ? minPrice : Number(draft.priceFrom)
-  const toVal = draft.priceTo === '' ? maxPrice : Number(draft.priceTo)
-  const clampFrom = (v) => Math.max(minPrice, Math.min(Number(v), toVal - GAP))
-  const clampTo = (v) => Math.min(maxPrice, Math.max(Number(v), fromVal + GAP))
+  const GAP = 100;
+  const fromVal = draft.priceFrom === '' ? minPrice : Number(draft.priceFrom);
+  const toVal = draft.priceTo === '' ? maxPrice : Number(draft.priceTo);
+  const clampFrom = (v) => Math.max(minPrice, Math.min(Number(v), toVal - GAP));
+  const clampTo = (v) => Math.min(maxPrice, Math.max(Number(v), fromVal + GAP));
 
   // Фильтрация и сортировка списка на фронтенде
   const filtered = useMemo(() => {
-    let list = goods
-    if (filters.priceFrom !== '') list = list.filter((g) => g.price >= Number(filters.priceFrom))
-    if (filters.priceTo !== '') list = list.filter((g) => g.price <= Number(filters.priceTo))
-    if (filters.types.length > 0) list = list.filter((g) => filters.types.includes(g.type))
-    if (filters.colors.length > 0) list = list.filter((g) => filters.colors.includes(g.color))
+    let list = goods;
+    if (filters.priceFrom !== '') {
+      list = list.filter((g) => g.price >= Number(filters.priceFrom));
+    }
+    if (filters.priceTo !== '') {
+      list = list.filter((g) => g.price <= Number(filters.priceTo));
+    }
+    if (filters.types.length > 0) {
+      list = list.filter((g) => filters.types.includes(g.type));
+    }
+    if (filters.colors.length > 0) {
+      list = list.filter((g) => filters.colors.includes(g.color));
+    }
 
-    const sorted = [...list].sort((a, b) => compareGoods(a, b, sort.field, sort.dir))
-    return sorted
-  }, [goods, filters, sort])
+    const sorted = [...list].sort((a, b) =>
+      compareGoods(a, b, sort.field, sort.dir),
+    );
+    return sorted;
+  }, [goods, filters, sort]);
 
-  const totalPages = Math.max(Math.ceil(filtered.length / PER_PAGE), 1)
+  const totalPages = Math.max(Math.ceil(filtered.length / PER_PAGE), 1);
 
   // При смене фильтров или сортировки возвращаемся на первую страницу
   useEffect(() => {
-    setPage(1)
-  }, [filters, sort])
+    setPage(1);
+  }, [filters, sort]);
 
   // Переключение страницы: наверху список и начинается с начала новой страницы
   const changePage = (p) => {
-    setPage(p)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+    setPage(p);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
 
-  const start = (page - 1) * PER_PAGE
-  const visible = filtered.slice(start, start + PER_PAGE)
+  const start = (page - 1) * PER_PAGE;
+  const visible = filtered.slice(start, start + PER_PAGE);
 
   const toggle = (field, value) =>
     setDraft((d) => ({
@@ -98,20 +118,20 @@ export default function CatalogPage() {
       [field]: d[field].includes(value)
         ? d[field].filter((v) => v !== value)
         : [...d[field], value],
-    }))
+    }));
 
   const resetFilters = () => {
-    setDraft(EMPTY_FILTERS)
-    setFilters(EMPTY_FILTERS)
-  }
+    setDraft(EMPTY_FILTERS);
+    setFilters(EMPTY_FILTERS);
+  };
 
   // «Выбрать все» в группе фильтров: если выбраны не все — выбрать все,
   // если все — снять выбор
   const toggleAll = (field, options) => {
-    const current = draft[field]
-    const all = options.every((o) => current.includes(o))
-    setDraft((d) => ({ ...d, [field]: all ? [] : options }))
-  }
+    const current = draft[field];
+    const all = options.every((o) => current.includes(o));
+    setDraft((d) => ({...d, [field]: all ? [] : options}));
+  };
 
   return (
     <div className="container">
@@ -122,8 +142,8 @@ export default function CatalogPage() {
             {SORT_FIELDS.map((s) => (
               <button
                 key={s.key}
-                className={'sort-btn' + (sort.field === s.key ? ' active' : '')}
-                onClick={() => setSort((prev) => ({ ...prev, field: s.key }))}
+                className={`sort-btn${sort.field === s.key ? ' active' : ''}`}
+                onClick={() => setSort((prev) => ({...prev, field: s.key}))}
               >
                 {s.label}
               </button>
@@ -132,8 +152,8 @@ export default function CatalogPage() {
             {SORT_DIRS.map((d) => (
               <button
                 key={d.key}
-                className={'sort-btn' + (sort.dir === d.key ? ' active' : '')}
-                onClick={() => setSort((prev) => ({ ...prev, dir: d.key }))}
+                className={`sort-btn${sort.dir === d.key ? ' active' : ''}`}
+                onClick={() => setSort((prev) => ({...prev, dir: d.key}))}
               >
                 {d.label}
               </button>
@@ -151,7 +171,11 @@ export default function CatalogPage() {
             </div>
           )}
 
-          <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onChange={changePage}
+          />
         </div>
 
         <aside className="filters">
@@ -163,14 +187,16 @@ export default function CatalogPage() {
                 min="0"
                 placeholder="От"
                 value={draft.priceFrom}
-                onChange={(e) => setDraft({ ...draft, priceFrom: e.target.value })}
+                onChange={(e) =>
+                  setDraft({...draft, priceFrom: e.target.value})
+                }
               />
               <input
                 type="number"
                 min="0"
                 placeholder="До"
                 value={draft.priceTo}
-                onChange={(e) => setDraft({ ...draft, priceTo: e.target.value })}
+                onChange={(e) => setDraft({...draft, priceTo: e.target.value})}
               />
             </div>
             <DualRange
@@ -178,8 +204,10 @@ export default function CatalogPage() {
               max={maxPrice}
               from={fromVal}
               to={toVal}
-              onFromChange={(v) => setDraft({ ...draft, priceFrom: clampFrom(v) })}
-              onToChange={(v) => setDraft({ ...draft, priceTo: clampTo(v) })}
+              onFromChange={(v) =>
+                setDraft({...draft, priceFrom: clampFrom(v)})
+              }
+              onToChange={(v) => setDraft({...draft, priceTo: clampTo(v)})}
             />
           </div>
 
@@ -191,12 +219,18 @@ export default function CatalogPage() {
                 onClick={() => toggleAll('types', types)}
                 disabled={types.length === 0}
               >
-                {types.length > 0 && types.every((t) => draft.types.includes(t)) ? 'Снять все' : 'Выбрать все'}
+                {types.length > 0 && types.every((t) => draft.types.includes(t))
+                  ? 'Снять все'
+                  : 'Выбрать все'}
               </button>
             </span>
             {types.map((t) => (
               <label className="checkbox" key={t}>
-                <input type="checkbox" checked={draft.types.includes(t)} onChange={() => toggle('types', t)} />
+                <input
+                  type="checkbox"
+                  checked={draft.types.includes(t)}
+                  onChange={() => toggle('types', t)}
+                />
                 <span>{t}</span>
               </label>
             ))}
@@ -210,18 +244,28 @@ export default function CatalogPage() {
                 onClick={() => toggleAll('colors', colors)}
                 disabled={colors.length === 0}
               >
-                {colors.length > 0 && colors.every((c) => draft.colors.includes(c)) ? 'Снять все' : 'Выбрать все'}
+                {colors.length > 0 &&
+                colors.every((c) => draft.colors.includes(c))
+                  ? 'Снять все'
+                  : 'Выбрать все'}
               </button>
             </span>
             {colors.map((c) => (
               <label className="checkbox" key={c}>
-                <input type="checkbox" checked={draft.colors.includes(c)} onChange={() => toggle('colors', c)} />
+                <input
+                  type="checkbox"
+                  checked={draft.colors.includes(c)}
+                  onChange={() => toggle('colors', c)}
+                />
                 <span>{c}</span>
               </label>
             ))}
           </div>
 
-          <button className="btn btn-primary btn-block" onClick={() => setFilters(draft)}>
+          <button
+            className="btn btn-primary btn-block"
+            onClick={() => setFilters(draft)}
+          >
             Показать
           </button>
           <button className="btn btn-outline btn-block" onClick={resetFilters}>
@@ -231,5 +275,5 @@ export default function CatalogPage() {
       </div>
       <ProductModal product={selected} onClose={() => setSelected(null)} />
     </div>
-  )
+  );
 }

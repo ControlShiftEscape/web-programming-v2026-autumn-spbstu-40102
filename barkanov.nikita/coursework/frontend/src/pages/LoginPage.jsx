@@ -1,34 +1,40 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AppContext'
+import {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useAuth} from '../context/AppContext';
 
 export default function LoginPage() {
-  const { login, user } = useAuth()
-  const navigate = useNavigate()
+  const {login, user} = useAuth();
+  const navigate = useNavigate();
 
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState({})
-  const [serverError, setServerError] = useState('')
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
 
   const submit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     // Валидация: пустые поля не отправляются на сервер
-    const errs = {}
-    if (!username.trim()) errs.username = 'Заполните обязательное поле'
-    if (!password.trim()) errs.password = 'Заполните обязательное поле'
-    setErrors(errs)
-    if (Object.keys(errs).length > 0) return
-
-    setServerError('')
-    try {
-      await login(username.trim(), password)
-      // После успешного входа отправляем на главную
-      navigate('/')
-    } catch (err) {
-      setServerError(err.message)
+    const errs = {};
+    if (!username.trim()) {
+      errs.username = 'Заполните обязательное поле';
     }
-  }
+    if (!password.trim()) {
+      errs.password = 'Заполните обязательное поле';
+    }
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      return;
+    }
+
+    setServerError('');
+    try {
+      await login(username.trim(), password);
+      // После успешного входа отправляем на главную
+      navigate('/');
+    } catch (err) {
+      setServerError(err.message);
+    }
+  };
 
   return (
     <div className="login-page">
@@ -48,7 +54,9 @@ export default function LoginPage() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Введите логин"
             />
-            {errors.username && <span className="field-error">{errors.username}</span>}
+            {errors.username && (
+              <span className="field-error">{errors.username}</span>
+            )}
           </label>
           <label className="field">
             <span>Пароль</span>
@@ -59,7 +67,9 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Введите пароль"
             />
-            {errors.password && <span className="field-error">{errors.password}</span>}
+            {errors.password && (
+              <span className="field-error">{errors.password}</span>
+            )}
           </label>
           {serverError && <div className="server-error">{serverError}</div>}
           <button type="submit" className="btn btn-primary btn-block">
@@ -68,5 +78,5 @@ export default function LoginPage() {
         </form>
       </div>
     </div>
-  )
+  );
 }

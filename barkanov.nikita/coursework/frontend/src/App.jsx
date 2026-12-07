@@ -1,15 +1,17 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { Header, Footer } from './components/Layout'
-import HomePage from './pages/HomePage'
-import LoginPage from './pages/LoginPage'
-import CatalogPage from './pages/CatalogPage'
-import CartPage from './pages/CartPage'
-import { useAuth } from './context/AppContext'
+import {Routes, Route, Navigate} from 'react-router-dom';
+import {Header, Footer} from './components/Layout';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import CatalogPage from './pages/CatalogPage';
+import CartPage from './pages/CartPage';
+import {useAuth} from './context/AppContext';
 
-function RequireAuth({ children }) {
-  const { user } = useAuth()
-  if (!user) return <Navigate to="/login" replace />
-  return children
+function RequireAuth({children}) {
+  const {user} = useAuth();
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
 }
 
 export default function App() {
@@ -41,5 +43,5 @@ export default function App() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }
