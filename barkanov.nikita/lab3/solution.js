@@ -12,22 +12,30 @@ export function maxSlidingWindow(arr, k) {
     return [...arr];
   }
 
-  const result = [];
-  const deque = [];
-  let head = 0;
+  const n = arr.length;
+  const result = new Array(n - k + 1);
 
-  for (let i = 0; i < arr.length; i++) {
-    if (head < deque.length && deque[head] < i - k + 1) {
-      head++;
+  const buf = new Array(k);
+  let head = 0;
+  let size = 0;
+
+  for (let i = 0; i < n; i++) {
+    if (size > 0 && buf[head] <= i - k) {
+      head = (head + 1) % k;
+      size--;
     }
-    while (head < deque.length && arr[deque[deque.length - 1]] < arr[i]) {
-      deque.pop();
+
+    while (size > 0 && arr[buf[(head + size - 1) % k]] <= arr[i]) {
+      size--;
     }
-    deque.push(i);
+
+    buf[(head + size) % k] = i;
+    size++;
 
     if (i >= k - 1) {
-      result.push(arr[deque[head]]);
+      result[i - k + 1] = arr[buf[head]];
     }
   }
+
   return result;
 }
